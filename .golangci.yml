@@ -1,0 +1,85 @@
+# The tests also lint their fixtures with this configuration, without the exclusions.
+version: "2"
+linters:
+  enable:
+    - bodyclose
+    - canonicalheader
+    - copyloopvar
+    - dupl
+    - durationcheck
+    - errcheck
+    - errorlint
+    - gocritic
+    - gocyclo
+    - gosec
+    - govet
+    - iface
+    - ineffassign
+    - iotamixing
+    - mirror
+    - misspell
+    - nilerr
+    - nilnesserr
+    - paralleltest
+    - perfsprint
+    - prealloc
+    - revive
+    - rowserrcheck
+    - sloglint
+    - spancheck
+    - sqlclosecheck
+    - staticcheck
+    - testifylint
+    - unconvert
+    - unused
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+    - zerologlint
+  settings:
+    gocritic:
+      disabled-tags:
+        - opinionated
+      disabled-checks:
+        - ifElseChain
+        - singleCaseSwitch
+      enabled-checks:
+        - ruleguard
+      settings:
+        ruleguard:
+          rules: ${base-path}/testdata/ruleguard/*.go
+    gosec:
+      excludes:
+        - G115
+        - G704
+        - G705
+    perfsprint:
+      strconcat: false
+    revive:
+      rules:
+        - name: error-strings
+          disabled: true
+    testifylint:
+      enable-all: true
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      - linters:
+          - dupl
+          - gosec
+          - paralleltest
+          - prealloc
+        path: _test\.go
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/golangci/golangci-lint
