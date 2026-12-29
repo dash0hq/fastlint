@@ -1,8 +1,8 @@
 # fastlint
 
-A faster way to run [golangci-lint](https://golangci-lint.run)'s linters while you edit. It reads your
+A faster way to run [golangci-lint](https://golangci-lint.run)'s linters. It reads your
 `.golangci.yml`, runs the linters of the golangci-lint version it is built with, and aims to report
-the same findings. Keep running golangci-lint in CI.
+the same findings.
 
 Times for a Go module with 422 packages, on 8 cores, one run each:
 

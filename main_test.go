@@ -364,6 +364,19 @@ func Drop() { Close() }
 	}
 }
 
+// The exported form of outer.T names ext, which outer reaches only through mid's alias of res.R.
+func TestExportMentionsPackageBehindAlias(t *testing.T) {
+	m := newModule(t)
+	m.write("ext/ext.go", "package ext\n\ntype E struct{ V int64 }\n")
+	m.write("res/res.go", "package res\n\nimport \"example.com/m/ext\"\n\ntype R struct{ X ext.E }\n")
+	m.write("mid/mid.go", "package mid\n\nimport \"example.com/m/res\"\n\ntype M = res.R\n")
+	m.write("outer/outer.go", "package outer\n\nimport \"example.com/m/mid\"\n\ntype T mid.M\n")
+	m.write("user/user.go", "package user\n\nimport \"example.com/m/outer\"\n\nfunc V(t outer.T) int64 { return int64(t.X.V) }\n")
+	want, got := m.golangci(), m.run("fastlint", "--plain")
+	require.Equal(t, want.findings, got.findings, got.stderr)
+	require.Contains(t, strings.Join(got.findings, "\n"), "user/user.go:5:39: unnecessary conversion")
+}
+
 func TestFixMatchesGolangciLint(t *testing.T) {
 	const source = "package d\n\nimport (\n\t\"fmt\"\n\t\"example.com/m/a\"\n)\n\n" +
 		"// D will reci" + "eve nothing.\nfunc D()  { fmt.Println(a.N()) }\n"

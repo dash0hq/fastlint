@@ -334,20 +334,28 @@ func (e *engine) readExport(n *node) (*types.Package, error) {
 }
 
 // resolve finds the package that n's export data calls path. n can only mention a package it
-// imports or one that the export data of a package it imports mentions.
+// imports or one it reaches from there through what each package's export data mentions.
 func (e *engine) resolve(n *node, path string) (*node, error) {
-	for _, d := range n.imports {
+	queue := slices.Clone(n.imports)
+	seen := map[*node]bool{}
+	for _, d := range queue {
 		if d.pkg.PkgPath == path {
 			return d, nil
 		}
 	}
-	for _, d := range n.imports {
+	for i := 0; i < len(queue); i++ {
+		d := queue[i]
+		if seen[d] {
+			continue
+		}
+		seen[d] = true
 		if _, err := e.loadExport(d); err != nil {
 			return nil, err
 		}
 		if r := d.refs[path]; r != nil {
 			return r, nil
 		}
+		queue = slices.AppendSeq(queue, maps.Values(d.refs))
 	}
 	return nil, fmt.Errorf("the export data of %s mentions %s, which it does not import", n.pkg.ID, path)
 }
